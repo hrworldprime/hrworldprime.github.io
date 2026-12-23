@@ -41,6 +41,15 @@ p.lead{font-size:19px;line-height:1.6;color:#3c4a42}
 a.btn{background:#173F35;color:#F7F3E8;text-decoration:none;padding:15px 30px;border-radius:999px;font-weight:700}
 a.btn.gold{background:#C5A15B;color:#173F35}
 .links a{color:#173F35;margin:0 10px}
+.feedback{max-width:1040px;margin:18px auto 10px;padding:34px 5vw 8px;text-align:center}
+.feedback h2{font-size:clamp(28px,4vw,40px);color:#173F35;margin:10px 0 8px}
+.feedback .sub{color:#5c6a61;font-size:16px;margin:0 0 24px}
+.feedback-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:left}
+.feedback-card{background:#FFFDF6;border:1px solid #E4D7B8;border-radius:18px;padding:22px;box-shadow:0 10px 28px rgba(23,63,53,.08)}
+.feedback-card blockquote{margin:0;font-size:16px;line-height:1.65;color:#2d3a33}
+.feedback-card .name{margin-top:16px;font-weight:700;color:#173F35}
+.feedback-card .role{margin-top:3px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#8a6d2f}
+@media(max-width:760px){.feedback-grid{grid-template-columns:1fr}.brand{font-size:19px}main{padding-top:42px}}
 footer{padding:26px 5vw;text-align:center;color:#5c6a61;font-size:14px}
 </style>
 </head>
@@ -63,6 +72,28 @@ footer{padding:26px 5vw;text-align:center;color:#5c6a61;font-size:14px}
     <a href="https://hrworldprime.github.io/HR-World-Prime-/nidhi-tanwar.html">About the Founder</a>
   </p>
 </main>
+<section class="feedback" aria-labelledby="candidate-feedback">
+  <div class="eyebrow">Candidate Feedback</div>
+  <h2 id="candidate-feedback">Real guidance. Real opportunities.</h2>
+  <p class="sub">Feedback shared by candidates supported by HR World Prime.</p>
+  <div class="feedback-grid">
+    <article class="feedback-card">
+      <blockquote>“With your reference, I got this job offer letter and it is going all good. Your guidance helped me a lot while searching for a new job in the market.”</blockquote>
+      <div class="name">Raj Singh</div>
+      <div class="role">Placed Candidate</div>
+    </article>
+    <article class="feedback-card">
+      <blockquote>“Thank you so much. I am working in MBK India because of you.”</blockquote>
+      <div class="name">Sneha Sharma</div>
+      <div class="role">Placed Candidate</div>
+    </article>
+    <article class="feedback-card">
+      <blockquote>“The way you guided me was very good. You also helped me get a good job. I really liked your communication and guidance.”</blockquote>
+      <div class="name">Khushi Gahlot</div>
+      <div class="role">Placed Candidate</div>
+    </article>
+  </div>
+</section>
 <footer>HR World Prime · Remote · Delhi NCR · WhatsApp 8700722831 · careers.hrworldprime@outlook.in</footer>
 </body>
 </html>
