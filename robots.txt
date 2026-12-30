@@ -4,3 +4,6 @@ Allow: /
 Sitemap: https://hrworldprime.github.io/sitemap.xml
 Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap.xml
 Sitemap: https://hrworldprime.github.io/HR-World-Prime-/sitemap-jobs.xml
+
+User-agent: *
+Disallow: /owner-login.html
