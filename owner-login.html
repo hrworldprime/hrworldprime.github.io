@@ -6618,6 +6618,77 @@ window.hwpRetryClients = function () {
   paintClientsState_();
   loadClients_();
 };
+
+/* candidates-sync-fix-2jan: Candidates Clients/Dashboard ke peeche nahi
+   rukenge. Cache se turant paint, fresh load parallel, ek auto-retry. */
+async function hwpCandCacheGet_() {
+  try {
+    const db = await hwpClientsCacheDb_();
+    const val = await new Promise((resolve, reject) => {
+      const rq = db.transaction("kv").objectStore("kv").get("candidates");
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error);
+    });
+    db.close();
+    return (val && Array.isArray(val.rows) && val.rows.length) ? val : null;
+  } catch (e) { return null; }
+}
+function hwpCandCachePut_(rows) {
+  setTimeout(async () => {
+    try {
+      const db = await hwpClientsCacheDb_();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction("kv", "readwrite");
+        tx.objectStore("kv").put({ at: Date.now(), rows }, "candidates");
+        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (e) {}
+  }, 800);
+}
+async function loadCandidates_() {
+  window.__mbLoad = window.__mbLoad || {};
+  window.__mbLoad.candidates = candidates.length ? "ok" : "loading";
+  if (!candidates.length) {
+    const cached = await hwpCandCacheGet_();
+    if (cached && !candidates.length) {
+      candidates = cached.rows;
+      window.__mbLoad.candidates = "cache";
+      fillLocationFilters("cand", candidates);
+      fillCandidateFilters();
+      if (__currentTab === "candidates") renderCandidates();
+      renderVisible_();
+    }
+  }
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await api("listCandidates", { timeoutMs: 180000 });
+      candidates = r.candidates || [];
+      window.__mbLoad.candidates = "ok";
+      window.__candSyncAt = new Date().toLocaleTimeString("en-IN",
+        { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true });
+      hwpCandCachePut_(candidates);
+      fillLocationFilters("cand", candidates);
+      fillCandidateFilters();
+      if (__currentTab === "candidates") renderCandidates();
+      renderVisible_();
+      return true;
+    } catch (err) {
+      lastErr = err;
+      if (attempt === 0) await new Promise(res => setTimeout(res, 2000));
+    }
+  }
+  if (!candidates.length) {
+    window.__mbLoad.candidates = "error";
+    window.__mbLoad.candidatesErr = (lastErr && lastErr.message) || "load failed";
+    if (__currentTab === "candidates") renderCandidates();
+  } else {
+    window.__mbLoad.candidates = "cache";
+  }
+  renderVisible_();
+  return false;
+}
 function refreshAll() {
   if (__refreshPromise) return __refreshPromise;
   __refreshPromise = (async () => {
@@ -6632,28 +6703,12 @@ function refreshAll() {
       try { renderStats(await api("dashboard", { timeoutMs: 60000 })); }
       catch (err) { showMsg($("crmMsg"), err.message, false); }
     });
+    const candP = step(loadCandidates_);
     if (session.role === "owner") {
       await step(loadClients_);
     } else if (window.__mbLoad) window.__mbLoad.clients = "ok";
     await dashP;
-    await step(async () => {
-      try {
-        const r = await api("listCandidates", { timeoutMs: 90000 });
-        candidates = r.candidates || [];
-        window.__mbLoad.candidates = "ok";
-        window.__candSyncAt = new Date().toLocaleTimeString("en-IN",
-          { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true });
-        fillLocationFilters("cand", candidates);
-        fillCandidateFilters();
-        if (__currentTab === "candidates") renderCandidates();
-        renderVisible_();
-      } catch (err) {
-        window.__mbLoad.candidates = "error";
-        window.__mbLoad.candidatesErr = (err && err.message) || "load failed";
-        if (__currentTab === "candidates") renderCandidates();
-        renderVisible_();
-      }
-    });
+    await candP;
     if (session.role === "hr" || session.role === "owner") {
       await step(async () => {
         try {
