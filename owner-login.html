@@ -7269,6 +7269,17 @@ function paintCachedStats_() {
   } catch (e) {}
 }
 function renderStats(d, fromCache) {
+  /* candidates-count-backend-2jan: count Hub backend (dashboard API
+     totalCandidates) se — loaded rows se nahi, taaki sync ke time
+     0/0 na dikhe, asli backend total dikhe. */
+  if (d && Number(d.totalCandidates) > 0) {
+    window.__hwpBackendTotalCandidates = Number(d.totalCandidates);
+    const cc = document.getElementById("candFilterCount");
+    if (cc && !(typeof candidates !== "undefined" && candidates.length)) {
+      cc.textContent = window.__hwpBackendTotalCandidates.toLocaleString("en-IN") +
+        " candidates in backend · Syncing fresh data…";
+    }
+  }
   const fmt = v => Number(v || 0).toLocaleString("en-IN");
   let html = `<div class="stat"><b>${fmt(d.totalCandidates)}</b><span>Total candidates</span></div>
     <div class="stat"><b>${fmt(d.newToday)}</b><span>New today</span></div>
@@ -8292,9 +8303,14 @@ function renderCandidates() {
     (!source || String(c.source || "").trim() === source) &&
     (!st || c.status === st));
   filteredCandidates = rows;
-  $("candFilterCount").textContent = rows.length.toLocaleString("en-IN") + " / " +
-    candidates.length.toLocaleString("en-IN") + " candidates shown" +
-    (window.__candSyncAt ? " · Last synced " + window.__candSyncAt : "");
+  /* candidates-count-backend-2jan: total backend se, loaded rows se nahi */
+  const backendTotal = Math.max(candidates.length,
+    Number(window.__hwpBackendTotalCandidates || 0));
+  $("candFilterCount").textContent = (!candidates.length && backendTotal)
+    ? backendTotal.toLocaleString("en-IN") + " candidates in backend · Syncing fresh data…"
+    : rows.length.toLocaleString("en-IN") + " / " +
+      backendTotal.toLocaleString("en-IN") + " candidates shown" +
+      (window.__candSyncAt ? " · Last synced " + window.__candSyncAt : "");
   $("exportCandidatesBtn").textContent = `Export CSV (${rows.length})`;
   $("candHead").innerHTML = placedView
     ? "<th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>"
@@ -17878,7 +17894,10 @@ function pagerFor(tbodyId,label){
     pager.querySelector('[data-act="next"]').addEventListener("click",function(){st.page=st.page+1;pagerFor(tbodyId,label);});
     pager.querySelector('[data-act="size"]').addEventListener("change",function(e){st.size=+e.target.value;st.page=1;pagerFor(tbodyId,label);});
   }
-  pager.querySelector(".hwp-page-info").textContent=label+" — Page "+st.page+" of "+pages
+  var backendTotal=(tbodyId==="candRows")?Number(window.__hwpBackendTotalCandidates||0):0;
+  pager.querySelector(".hwp-page-info").textContent=(!rows.length&&backendTotal)
+    ? label+" — Page 1 of 1 · Showing 0–0 of "+backendTotal.toLocaleString("en-IN")+" candidates in backend · Syncing…"
+    : label+" — Page "+st.page+" of "+pages
     +" · Showing "+(rows.length?start+1:0)+"–"+Math.min(end,rows.length)+" of "+rows.length+" loaded rows";
   pager.querySelector('[data-act="prev"]').disabled=st.page<=1;
   pager.querySelector('[data-act="next"]').disabled=st.page>=pages;
