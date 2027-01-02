@@ -1971,6 +1971,24 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
 @media(prefers-reduced-motion:reduce){#crm .stat::before,#tab-aimatching .ai-skel,#crm [id^="tab-"]{animation:none}#crm .stat:hover,#crm .tabs button:hover{transform:none}}
 @media(max-width:640px){#crm .toolbar h3{font-size:20px}#crm .tabs{border-radius:16px;padding:8px}#crm thead th{padding:11px 10px}#crm tbody td{padding:10px}}
 </style>
+<style id="hwp-update-5-14-sidebar">
+/* Update 5.14 - vertical sidebar Owner + Team (Nidhi Ma'am approval 2027-01-02 07:08 IST).
+   Existing tabs exact wahi naam/order, sirf left column me. Baaki sab same. */
+@media(min-width:861px){
+#crm .tabs{float:left;width:232px;box-sizing:border-box;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;overflow-y:auto;overflow-x:hidden;max-height:calc(100vh - 40px);position:sticky;top:20px;margin:0;background:#072a1d!important;border:1.5px solid #cfac5c!important;border-radius:18px;padding:14px!important}
+#crm .tabs button{flex:0 0 auto;width:100%;text-align:left;white-space:normal;color:#f4f1e4!important;background:transparent!important;border:1px solid transparent!important;border-radius:12px;padding:10px 12px}
+#crm .tabs button:hover{background:rgba(207,172,92,.18)!important}
+#crm .tabs button.active{background:linear-gradient(120deg,#ecd394,#b8923f)!important;color:#0b1a13!important;border-color:#cfac5c!important}
+#crm .crm-head,#crm .msg,#crm>[id^="tab-"]{margin-left:254px;min-width:0}
+#crm::after{content:"";display:block;clear:both}
+}
+@media(max-width:860px){
+#crm .tabs{display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;background:#072a1d!important;border:1.5px solid #cfac5c!important;border-radius:16px;padding:10px!important;scrollbar-width:none}
+#crm .tabs::-webkit-scrollbar{display:none}
+#crm .tabs button{flex:0 0 auto;color:#f4f1e4!important;background:transparent!important;border:1px solid transparent!important;border-radius:12px}
+#crm .tabs button.active{background:linear-gradient(120deg,#ecd394,#b8923f)!important;color:#0b1a13!important}
+}
+</style>
 </head>
 <body>
 <header>
