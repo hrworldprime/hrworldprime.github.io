@@ -18680,7 +18680,7 @@ window.hwpDownloadOwnerSignature=downloadSig;
 (function(){
   function boot(){
     try{
-      var raw=localStorage.getItem('hwpSession');
+      var raw=localStorage.getItem('hwpSession')||sessionStorage.getItem('hwpSession');
       var sess=raw?JSON.parse(raw):null;
       if(!sess||!sess.token){
         var d=document.getElementById('loginDialog');
@@ -19393,5 +19393,51 @@ window.hwp515={loadDay:loadDay,loadInquiries:loadInquiries,loadReport:loadReport
 #clientAccountsPanel .ca-req span,.hwp-req-landscape span{display:inline-block;margin:0;padding:4px 10px;border-radius:8px;font-size:12.5px;font-weight:600;background:#EDF3EE;color:#123B2F;border:1px solid #D5E2D8;white-space:nowrap}
 #tab-clients td .hwp-req-landscape{min-width:280px}
 </style>
+
+<!-- Update 5.19 Guru Assistant fix (Nidhi Ma'am approval 2027-01-02 07:57 IST).
+     Dono button click par hamesha khulen: logged-in (owner/team/koi bhi session)
+     par login modal aur registration/trial gate panel nahi rokega.
+     Guest par purana registration gate rule same. Design/baaki sab same. -->
+<script id="hwp-update-5-19-guru-assistant-fix">
+(function(){
+"use strict";
+function sess(){
+  try{return JSON.parse((localStorage.getItem("hwpSession")||sessionStorage.getItem("hwpSession"))||"null");}
+  catch(e){return null;}
+}
+function loggedIn(){var s=sess();return !!(s&&(s.token||s.role));}
+function ownerTeam(){var s=sess();var r=s&&s.role;
+  return r==="owner"||r==="hr"||r==="freelancer"||r==="team"||!!(s&&s.token&&!r);}
+function clearBlockers(){
+  if(!loggedIn())return;
+  var d=document.getElementById("loginDialog");
+  if(d&&d.open){try{d.close();}catch(e){d.removeAttribute("open");}}
+  ["hwpGuruGate","hwpAsstGate"].forEach(function(id){
+    var g=document.getElementById(id);if(g)g.style.display="none";});
+  if(ownerTeam())window.__hwpGuruUnlocked=true;
+}
+/* Boot modal (300ms) ke baad bhi session ho to modal band rahe, gate na aaye. */
+clearBlockers();
+var tries=0;
+var iv=setInterval(function(){clearBlockers();if(++tries>20)clearInterval(iv);},500);
+/* Button click sabse pehle pakdo (capture): modal/gate rukawat hatao,
+   logged-in par panel khud toggle karo taaki gate beech me na aaye.
+   Guest par kuch mat karo, purana registration gate rule chalega. */
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||!t.closest)return;
+  var btn=t.closest("#hwpGuruBtn,#hwpAsstBtn");
+  if(!btn)return;
+  if(!loggedIn())return;
+  clearBlockers();
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  var panel=document.getElementById(btn.id==="hwpGuruBtn"?"hwpGuruPanel":"hwpAsstPanel");
+  if(panel){
+    panel.classList.toggle("open");
+    btn.setAttribute("aria-expanded",panel.classList.contains("open")?"true":"false");
+  }
+},true);
+})();
+</script>
 </body>
 </html>
