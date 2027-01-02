@@ -2512,21 +2512,6 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
           <button class="small ghost" type="button" id="atsCopyLinkBtn">Copy Tool Link</button>
           <button class="small ghost" type="button" id="atsRetryBtn" style="display:none">Retry</button>
         </span></div>
-      <p class="sub">Owner and HR Team tool — build a candidate resume with Classic, Modern or Fresher templates, check the ATS score and keyword match, then download, print or copy the resume text. Details stay in the browser and are not uploaded.</p>
-      <p class="sub" style="font-weight:700;color:#173F35">Scroll down — Template, form, live preview, ATS score and download are below.</p>
-      <!-- ats-access-fix-24dec: step-by-step instructions -->
-      <div style="background:#FFFDF6;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:16px;padding:16px 20px;margin:0 0 14px">
-        <h4 style="margin:0 0 10px;color:#173F35;font-size:16px">How to Build an ATS Resume — Step by Step</h4>
-        <ol style="margin:0;padding-left:22px;line-height:1.85;color:#33473C;font-size:14.5px">
-          <li><b>Choose a template</b> — Classic, Modern or Fresher, as suitable for the candidate.</li>
-          <li><b>Fill in the details</b> — full name, job title, city, phone, email, professional summary, skills, experience and education. Fields marked * are required.</li>
-          <li><b>Add skills and experience points</b> — at least 5 skills, separated by commas, and one achievement per line under Experience.</li>
-          <li><b>Paste the target job description</b> (optional) to check the keyword match for that role.</li>
-          <li><b>Check the ATS score</b> and live preview on the right. Follow the improvement tips shown below the score until the resume looks complete.</li>
-          <li><b>Download or print</b> — tap <b>Download / Print PDF</b> and choose <b>Save as PDF</b>. You can also copy the resume text or share it.</li>
-        </ol>
-        <p style="margin:10px 0 0;color:#5B6B60;font-size:13.5px">Candidate details stay in this browser and are not uploaded. If the builder does not load, tap Retry or Open Full Screen above.</p>
-      </div>
       <div class="msg" id="atsTabMsg" role="status">Checking ATS access…</div>
       <iframe id="atsToolFrame" title="ATS Resume Builder tool" loading="lazy" style="width:100%;height:min(920px,85vh);min-height:640px;border:1px solid #E7D3A3;border-top:4px solid #C5A15B;border-radius:18px;background:#FFFDF6"></iframe>
     </div>
@@ -7666,14 +7651,14 @@ async function runMatchForCandidate() {
 }
 
 /* ===== ATS Resume Builder — Owner + HR Team account tab (21 Dec) ===== */
-const ATS_TOOL_URL = "https://hrworldprime.github.io/HR-World-Prime-/ats-resume-builder.html#atsTool";
+const ATS_TOOL_URL = "https://hrworldprime.github.io/HR-World-Prime-/ats-resume-builder.html?v=5.17#atsTool";
 function loadAtsTool(force) {
   if (!session || (session.role !== "owner" && session.role !== "hr")) return;
   const frame = $("atsToolFrame"); if (!frame) return;
   const old = $("crmMsg"); if (old) { old.textContent = ""; old.className = "msg"; }
   if ($("atsRetryBtn")) $("atsRetryBtn").style.display = "none";
   showMsg($("atsTabMsg"), "Opening ATS Resume Builder…", true);
-  if (force || !frame.getAttribute("src")) frame.setAttribute("src", "ats-resume-builder.html#atsTool" + (force ? "&retry=" + Date.now() : ""));
+  if (force || !frame.getAttribute("src")) frame.setAttribute("src", "ats-resume-builder.html?v=5.17#atsTool" + (force ? "&retry=" + Date.now() : ""));
   clearTimeout(window.__atsLoadTimer);
   window.__atsLoadTimer = setTimeout(() => {
     showMsg($("atsTabMsg"), "The ATS Resume Builder is taking longer than usual. Please tap Retry, or use Open Full Screen above.", false);
