@@ -2429,7 +2429,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       </div>
       <p class="sub" id="candFilterCount"></p>
       <div class="tablewrap"><table><thead><tr id="candHead">
-        <th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
+        <th>Candidate</th><th>Email</th><th>Phone / WhatsApp</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="candRows"></tbody></table></div>
     </div>
 
@@ -2444,7 +2444,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       </div>
       <p class="sub" id="placementFilterCount"></p>
       <div class="tablewrap"><table><thead><tr>
-        <th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Added</th><th>Actions</th>
+        <th>Candidate</th><th>Email</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="placementRows"></tbody></table></div>
     </div>
 
@@ -2609,7 +2609,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       </div>
       <p class="sub" id="clientFilterCount"></p>
       <div class="tablewrap"><table><thead><tr>
-        <th>Company</th><th>Type</th><th>Person Name</th><th>Phone / WhatsApp</th><th>Email</th><th>Owner Name</th><th>Industry</th><th>Requirement</th><th>Location</th><th>Mail Sent Date &amp; Time</th><th>Status / Reply Date &amp; Time</th><th>Remarks</th><th>Added</th><th>Actions</th>
+        <th>Company</th><th>Email</th><th>Phone / WhatsApp</th><th>Status / Reply Date &amp; Time</th><th>Requirement</th><th>Type</th><th>Person Name</th><th>Owner Name</th><th>Industry</th><th>Location</th><th>Mail Sent Date &amp; Time</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="clientRows"></tbody></table></div>
     </div>
 
@@ -2661,7 +2661,7 @@ dialog::backdrop{background:rgba(8,31,23,.55);backdrop-filter:blur(6px)}
       </div>
       <p class="sub" id="instFilterCount"></p>
       <div class="tablewrap"><table><thead><tr>
-        <th>Institute</th><th>Courses</th><th>Location</th><th>Number / WhatsApp</th><th>Mail</th><th>Placement Person</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
+        <th>Institute</th><th>Mail</th><th>Number / WhatsApp</th><th>Courses</th><th>Location</th><th>Placement Person</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>
       </tr></thead><tbody id="instRows"></tbody></table></div>
     </div>
 
@@ -8331,10 +8331,11 @@ function renderCandidates() {
       (window.__candSyncAt ? " · Last synced " + window.__candSyncAt : "");
   $("exportCandidatesBtn").textContent = `Export CSV (${rows.length})`;
   $("candHead").innerHTML = placedView
-    ? "<th>Candidate</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>"
-    : "<th>Candidate</th><th>Phone / WhatsApp</th><th>Email</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>";
+    ? "<th>Candidate</th><th>Email</th><th>Phone / WhatsApp</th><th>Profile</th><th>Placed Company</th><th>Joining Date</th><th>Salary</th><th>Service Till</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>"
+    : "<th>Candidate</th><th>Email</th><th>Phone / WhatsApp</th><th>Profile</th><th>Location</th><th>Experience</th><th>Status</th><th>Remarks</th><th>Added</th><th>Actions</th>";
   $("candRows").innerHTML = rows.length ? rows.slice(0, RENDER_ROW_CAP).map(c => placedView ? `<tr>
     <td><b>${esc(c.name)}</b></td>
+    <td>${mailCell(c.email, "Regarding job opportunities - HR World Prime", candidateMailBody(c))}</td>
     <td>${candidatePhoneCell(c)}</td>
     <td>${esc(c.profile)}</td>
     <td><b>${esc(c.placedCompany || "—")}</b></td>
@@ -8346,14 +8347,14 @@ function renderCandidates() {
     <td>${esc(addedInfo(c, true))}</td>
     <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>` : `<tr>
     <td><b>${esc(c.name)}</b></td>
-    <td>${candidatePhoneCell(c)}</td>
     <td>${mailCell(c.email, "Regarding job opportunities - HR World Prime", candidateMailBody(c))}</td>
+    <td>${candidatePhoneCell(c)}</td>
     <td>${esc(c.profile)}</td><td>${esc(fmtLocation(c.location))}</td><td>${esc(c.experience)}</td>
     <td><span class="pill">${esc(c.status)}</span></td>
     <td>${esc(c.notes || "—")}</td>
     <td>${esc(addedInfo(c, true))}</td>
-    <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("") + capNote_(rows.length, placedView ? 11 : 10)
-    : `<tr><td colspan="${placedView ? 11 : 10}">${!candidates.length && window.__mbLoad && window.__mbLoad.candidates === "loading"
+    <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("") + capNote_(rows.length, placedView ? 12 : 10)
+    : `<tr><td colspan="${placedView ? 12 : 10}">${!candidates.length && window.__mbLoad && window.__mbLoad.candidates === "loading"
         ? "Syncing candidates… fresh data is loading, please wait a few seconds."
         : !candidates.length && window.__mbLoad && window.__mbLoad.candidates === "error"
         ? "Candidates could not sync. " + esc(window.__mbLoad.candidatesErr || "") +
@@ -8403,6 +8404,7 @@ function renderPlacements() {
     (window.__candSyncAt ? " · Last synced " + window.__candSyncAt : "");
   body.innerHTML = rows.length ? rows.map(c => `<tr>
     <td><b>${esc(c.name)}</b></td>
+    <td>${mailCell(c.email, "Regarding job opportunities - HR World Prime", candidateMailBody(c))}</td>
     <td>${candidatePhoneCell(c)}</td>
     <td>${esc(c.profile || "—")}</td>
     <td><b>${esc(c.placedCompany || "—")}</b></td>
@@ -8412,7 +8414,7 @@ function renderPlacements() {
     <td><span class="pill">${esc(c.status)}</span></td>
     <td>${esc(addedInfo(c, true))}</td>
     <td>${candidateActions(c)}${isOwner() ? `<button class="small ghost" style="margin-top:6px" onclick="editCandidate('${c.id}')">Open</button>` : ""}</td></tr>`).join("")
-    : `<tr><td colspan="10">${!candidates.length && window.__mbLoad && window.__mbLoad.candidates === "loading"
+    : `<tr><td colspan="11">${!candidates.length && window.__mbLoad && window.__mbLoad.candidates === "loading"
         ? "Syncing placements… fresh data is loading, please wait a few seconds."
         : !candidates.length && window.__mbLoad && window.__mbLoad.candidates === "error"
         ? "Placements could not sync. " + esc(window.__mbLoad.candidatesErr || "") +
@@ -9096,17 +9098,20 @@ function renderClients() {
   $("clientRows").innerHTML = rows.length ? rows.slice(0, RENDER_ROW_CAP).map(c => {
     const phoneCell = waCell(c.phone, clientWaMsg(c));
     const emailCell = mailCell(c.email, `Regarding hiring at ${c.company || ""}`.trim(), clientMailBody(c));
+    const reqChips = [...new Set(String(c.requirement || "").split(/[;,]/).map(x => x.trim()).filter(Boolean))];
+    const reqCell = reqChips.length ? `<span class="ca-req hwp-req-landscape">${reqChips.map(x => `<span>${esc(x)}</span>`).join("")}</span>` : "—";
     return `<tr>
     <td><b>${esc(c.company)}</b></td>
+    <td class="client-contact-cell">${emailCell}</td>
+    <td class="client-contact-cell">${phoneCell}</td>
+    <td>${wfStatusCell(c, c.status)}</td>
+    <td>${reqCell}</td>
     <td><span class="pill">${esc(c.companyType || "Company")}</span></td>
     <td>${esc(c.contactPerson || "—")}</td>
-    <td class="client-contact-cell">${phoneCell}</td>
-    <td class="client-contact-cell">${emailCell}</td>
     <td>${esc(c.ownerName || "—")}</td>
     <td>${esc(c.industry || "—")}</td>
-    <td>${esc(c.requirement)}</td><td>${esc(fmtLocation(c.location))}</td>
+    <td>${esc(fmtLocation(c.location))}</td>
     <td>${wfMailCell(c)}</td>
-    <td>${wfStatusCell(c, c.status)}</td>
     <td>${esc(c.notes || "—")}</td>
     <td>${esc(addedInfo(c, true))}</td>
     <td>${clientActions(c)}<button class="small ghost" style="margin-top:6px" onclick="editClient('${c.id}')">Open</button></td></tr>`;
@@ -9140,10 +9145,10 @@ function renderInstitutes() {
   $("exportInstitutesBtn").textContent = `Export CSV (${rows.length})`;
   $("instRows").innerHTML = rows.length ? rows.slice(0, RENDER_ROW_CAP).map(i => `<tr>
     <td><b>${esc(i.institute)}</b></td>
+    <td>${instituteMailCell(i)}</td>
+    <td>${waCell(i.phone, instituteWaMsg(i), `${i.institute || "Institute"} — ${i.phone || ""}`)}</td>
     <td>${esc(i.courses || "—")}</td>
     <td>${esc(fmtLocation(i.location))}</td>
-    <td>${waCell(i.phone, instituteWaMsg(i), `${i.institute || "Institute"} — ${i.phone || ""}`)}</td>
-    <td>${instituteMailCell(i)}</td>
     <td>${esc(i.placementPerson || "—")}</td>
     <td>${wfStatusCell(i, i.status || "Lead")}</td>
     <td>${esc(i.notes || "—")}</td>
@@ -17534,22 +17539,22 @@ function renderPremiumClientAccounts(){
     +'<div class="ca-kpi"><b>'+pending+'</b><span>Pending Setup</span></div></div>'
     +'<div class="ca-toolbar"><input class="ca-search" id="caSearchInput" type="search" placeholder="Search company, contact, email, phone, industry, location or profile\u2026" value="'+escP(caQuery)+'">'
     +'<div class="ca-seg">'+["All","Discussion","Active"].map(function(v){return '<button type="button" data-ca-status="'+v+'" class="'+(caStatus===v?"active":"")+'">'+v+'</button>';}).join("")+'</div></div>';
-  var cols=["Company","Company Type","Industry","Location","Website","Owner Name","Contact Person","Designation","Email","Phone / WhatsApp","Status","Requirement / Profiles","Recommends \u2014 Top 10 Candidates","Notes / Discussion","Mail Sent Date & Time","Last Contact Date & Time","Last Discussion / Reply Date & Time","Next Follow-Up Date","Added At (Date & Time)","Added By","Action"];
+  var cols=["Company","Email","Phone / WhatsApp","Status","Requirement / Profiles","Recommends \u2014 Top 10 Candidates","Company Type","Industry","Location","Website","Owner Name","Contact Person","Designation","Notes / Discussion","Mail Sent Date & Time","Last Contact Date & Time","Last Discussion / Reply Date & Time","Next Follow-Up Date","Added At (Date & Time)","Added By","Action"];
   var body=rows.length?rows.map(function(c,ri){
     var web=String(c.website||"").trim();
     var webHtml=web?'<span class="ca-web"><a href="'+escP(/^https?:\/\//i.test(web)?web:"https://"+web)+'" target="_blank" rel="noopener noreferrer">'+escP(web.replace(/^https?:\/\//i,""))+'</a></span>':dash("");
-    var req=String(c.requirement||"").split(/[;,]/).map(function(x){return x.trim();}).filter(Boolean);
+    var req=[];String(c.requirement||"").split(/[;,]/).map(function(x){return x.trim();}).filter(Boolean).forEach(function(x){if(req.indexOf(x)<0)req.push(x);});
     var reqHtml=req.length?'<span class="ca-req">'+req.map(function(x){return "<span>"+escP(x)+"</span>";}).join("")+"</span>":dash("");
     var notes=String(c.notes||"").trim();
     return "<tr>"
       +'<td><span class="ca-company"><span class="ca-avatar'+(ri%2?" alt":"")+'">'+escP(initials(c.company))+"</span><b>"+escP(c.company)+"</b></span></td>"
-      +"<td>"+(c.companyType?'<span class="ca-tag">'+escP(c.companyType)+"</span>":dash(""))+"</td>"
-      +"<td>"+dash(c.industry)+"</td><td>"+dash(c.location)+"</td><td>"+webHtml+"</td>"
-      +"<td>"+dash(c.ownerName)+"</td><td><b>"+dash(c.contactPerson)+"</b></td><td>"+dash(c.designation)+"</td>"
       +"<td>"+dash(c.email)+"</td><td>"+dash(c.phone)+"</td>"
       +'<td class="ca-status"><span class="pill">'+escP(c.status)+"</span></td>"
       +"<td>"+reqHtml+"</td>"
       +'<td class="hwp-recommends-td" data-ca-reco="'+escP(c.id)+'"><span class="hwp-recommends-loading">Loading top 10\u2026</span></td>'
+      +"<td>"+(c.companyType?'<span class="ca-tag">'+escP(c.companyType)+"</span>":dash(""))+"</td>"
+      +"<td>"+dash(c.industry)+"</td><td>"+dash(c.location)+"</td><td>"+webHtml+"</td>"
+      +"<td>"+dash(c.ownerName)+"</td><td><b>"+dash(c.contactPerson)+"</b></td><td>"+dash(c.designation)+"</td>"
       +'<td class="ca-notes" title="'+escP(notes)+'">'+(notes?escP(notes.length>220?notes.slice(0,220)+"\u2026":notes):dash(""))+"</td>"
       +"<td>"+dash((typeof wfMailWhen==="function"&&wfMailWhen(c))?wfFmt(wfMailWhen(c)):dateOnly(c.mailSentDate))+"</td><td>"+dash(dateOnly(c.lastContactDate))+"</td>"
       +"<td>"+dash((typeof wfReplyWhen==="function"&&wfReplyWhen(c))?wfFmt(wfReplyWhen(c)):dateOnly(c.updatedAt))+"</td><td>"+dash(dateOnly(c.nextFollowUpDate))+"</td>"
@@ -17676,14 +17681,14 @@ function fixTable(tbodyId){
     if(t==="Remarks")remarksIdx=i;
     if(t==="Profile"||t==="Requirement")profileIdx=i;
   }
-  if(recTh&&head.children[1]!==recTh)head.insertBefore(recTh,head.children[1]||null);
+  /* Update 5.16: pehle naam + email + number, phir Status/Requirement, uske baad Recommends */
+  var recAt=(profileIdx>=0?profileIdx+1:3);
+  if(recTh&&head.children[recAt]!==recTh)head.insertBefore(recTh,head.children[recAt]||null);
   tbody.querySelectorAll("tr").forEach(function(tr){
     var recTd=tr.querySelector(".hwp-recommends-td");
-    if(recTd&&tr.children[1]!==recTd)tr.insertBefore(recTd,tr.children[1]||null);
+    if(recTd&&tr.children[recAt]!==recTd)tr.insertBefore(recTd,tr.children[recAt]||null);
     if(remarksIdx>=0){
-      /* remarks cell rec column move ke baad shift ho sakta hai: text se pehchano nahi,
-         isliye original index par rec-move adjustment */
-      var idx=remarksIdx;
+      var idx=remarksIdx;for(var hi=0;hi<head.children.length;hi++){if((head.children[hi].textContent||"").trim()==="Remarks"){idx=hi;break;}}
       var cell=tr.children[idx];
       if(cell&&!cell.classList.contains("hwp-remarks-td")&&!cell.classList.contains("hwp-recommends-td")){
         cell.classList.add("hwp-remarks-td");
@@ -17696,7 +17701,7 @@ function fixTable(tbodyId){
       }
     }
     if(profileIdx>=0){
-      var pIdx=profileIdx;
+      var pIdx=profileIdx;for(var hj=0;hj<head.children.length;hj++){var ht=(head.children[hj].textContent||"").trim();if(ht==="Profile"||ht==="Requirement"){pIdx=hj;break;}}
       var pCell=tr.children[pIdx];
       if(pCell&&!pCell.classList.contains("hwp-recommends-td"))pCell.classList.add("hwp-profile-td");
     }
@@ -19382,5 +19387,14 @@ window.hwp515={loadDay:loadDay,loadInquiries:loadInquiries,loadReport:loadReport
 })();
 </script>
 
+
+<!-- Update 5.16 — Nidhi Ma'am 2027-01-02 07:37 IST "Live kar do company pehle wala" + "Apply to all kro jaha need h":
+     har list me pehle naam/company + email + number, phir baaki; Requirement landscape side-by-side chips.
+     Sirf screen order/layout, data/design/baaki sab same. -->
+<style id="hwp-update-5-16-css">
+#clientAccountsPanel .ca-req,.hwp-req-landscape{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-start;min-width:300px}
+#clientAccountsPanel .ca-req span,.hwp-req-landscape span{display:inline-block;margin:0;padding:4px 10px;border-radius:8px;font-size:12.5px;font-weight:600;background:#EDF3EE;color:#123B2F;border:1px solid #D5E2D8;white-space:nowrap}
+#tab-clients td .hwp-req-landscape{min-width:280px}
+</style>
 </body>
 </html>
